@@ -33,10 +33,13 @@ html, body{
 /* ===== ヘッダー ===== */
 #header{
   position:fixed;
-  left:0; right:0; top:0;
+  left:0;
+  right:0;
+  top:0;
   z-index:10;
   pointer-events:none;
 }
+
 #header img{
   width:100%;
   height:auto;
@@ -44,12 +47,42 @@ html, body{
 }
 
 /* ヘッダー下を被せる量 */
-:root{ --headerOverlap: 60px; }
+:root{
+  --headerOverlap:60px;
+}
+
+/* ===== 年度選択メニュー ===== */
+#yearSelector{
+  position:fixed;
+  top:calc(env(safe-area-inset-top) + 12px);
+  right:12px;
+  z-index:30;
+  pointer-events:auto;
+}
+
+#yearSelect{
+  appearance:auto;
+  -webkit-appearance:auto;
+  padding:7px 28px 7px 12px;
+  border:1px solid rgba(255,255,255,.5);
+  border-radius:5px;
+  background:rgba(0,0,0,.78);
+  color:#fff;
+  font-family:inherit;
+  font-size:16px;
+  outline:none;
+}
+
+#yearSelect option{
+  background:#222;
+  color:#fff;
+}
 
 /* ===== 背景＋立ち絵 ===== */
 #scene{
   position:absolute;
-  left:0; right:0;
+  left:0;
+  right:0;
   top:calc(-1 * var(--headerOverlap));
   height:calc(100vh - var(--uiH, 0px) + var(--headerOverlap));
   overflow:hidden;
@@ -58,7 +91,10 @@ html, body{
 .bg{
   position:absolute;
   inset:0;
-  background:url("./room1.jpg") bottom center / contain no-repeat #000;
+  background-color:#000;
+  background-position:bottom center;
+  background-size:contain;
+  background-repeat:no-repeat;
   transform:scale(1.1);
 }
 
@@ -76,9 +112,12 @@ html, body{
 /* ===== メッセージウインドウ ===== */
 .ui{
   position:fixed;
-  left:0; right:0; bottom:0;
+  left:0;
+  right:0;
+  bottom:0;
   padding-bottom:env(safe-area-inset-bottom);
 }
+
 .ui-scale{
   position:relative;
   left:50%;
@@ -86,26 +125,28 @@ html, body{
   transform-origin:bottom center;
   width:calc(var(--uiBaseW, 640) * 1px);
 }
+
 .window-img{
   display:block;
   width:100%;
   height:auto;
 }
 
-/* 文字 */
+/* ===== 文字設定 ===== */
 :root{
-  --nameLeft: 38px;
-  --nameTop: -4px;
-  --nameSize: 28px;
-  --textLeft: 48px;
-  --textRight: 54px;
-  --textTop: 76px;
-  --textSize: 26px;
-  --textLine: 1.55;
-  --textLetter: 0.02em;
-  --hintRight: 28px;
-  --hintBottom: 20px;
+  --nameLeft:38px;
+  --nameTop:-4px;
+  --nameSize:28px;
+  --textLeft:48px;
+  --textRight:54px;
+  --textTop:76px;
+  --textSize:26px;
+  --textLine:1.55;
+  --textLetter:0.02em;
+  --hintRight:28px;
+  --hintBottom:20px;
 }
+
 .name{
   position:absolute;
   left:var(--nameLeft);
@@ -119,6 +160,7 @@ html, body{
   overflow:hidden;
   text-overflow:ellipsis;
 }
+
 .text{
   position:absolute;
   left:var(--textLeft);
@@ -132,12 +174,14 @@ html, body{
   white-space:pre-wrap;
   min-height:3.2em;
 }
+
 .hint{
   position:absolute;
   right:var(--hintRight);
   bottom:var(--hintBottom);
   animation:blink 1.2s infinite ease-in-out;
 }
+
 .hint img{
   width:80px;
   height:auto;
@@ -145,11 +189,17 @@ html, body{
 }
 
 @keyframes blink{
-  0%,100%{opacity:.25; transform:translateY(0)}
-  50%{opacity:1; transform:translateY(-2px)}
+  0%,100%{
+    opacity:.25;
+    transform:translateY(0);
+  }
+  50%{
+    opacity:1;
+    transform:translateY(-2px);
+  }
 }
 
-/* タップ */
+/* ===== タップ ===== */
 .tap{
   position:fixed;
   inset:0;
@@ -162,8 +212,14 @@ html, body{
 
 <body>
 <div id="stage">
+
   <div id="header">
     <img src="./header.png" alt="">
+  </div>
+
+  <!-- 年度選択 -->
+  <div id="yearSelector">
+    <select id="yearSelect" aria-label="年を選択"></select>
   </div>
 
   <div id="scene">
@@ -173,7 +229,8 @@ html, body{
 
   <div class="ui">
     <div class="ui-scale" id="uiScale">
-      <img class="window-img" id="windowImg" src="./parts-sf4d7619aab.jpg" alt="">
+      <img class="window-img" id="windowImg"
+           src="./parts-sf4d7619aab.jpg" alt="">
       <div class="name" id="nameLayer">ランスロット</div>
       <div class="text" id="textLayer"></div>
       <div class="hint" id="hint">
@@ -183,11 +240,30 @@ html, body{
   </div>
 
   <div class="tap" id="tap"></div>
+
 </div>
 
 <script>
-/* ===== 固定セリフ ===== */
-const messages = `
+
+/* ==========================================
+   年ごとのデータ設定
+
+   新しい年を追加するときは、ここに追加するだけ。
+
+   background = 背景画像
+   character  = キャラクター画像
+   messages   = その年の台詞
+========================================== */
+
+const yearData = {
+
+  /* ===== 2025年 ===== */
+  2025: {
+
+    background: "./room1.jpg",
+    character: "./Lancelot.png",
+
+    messages: `
 
 ……あ、ミオ。
 ちょうど探してたんだ。
@@ -245,100 +321,333 @@ const messages = `
 さあ、行こうか。
 今日は、ミオのための日だ。
 
-`;
+`
+  },
 
-const lines = messages
-  .split(/\n---\n|^---\n|\n---$|^---$/m)
-  .map(s => s.replace(/\r/g,"").trim())
-  .filter(Boolean);
+
+  /* ===== 2026年 ===== */
+  2026: {
+
+    // 画像が未変更なら2025年と同じものを使用
+    background: "./room1.jpg",
+    character: "./Lancelot.png",
+
+    // ここに2026年の台詞を追加
+    // 台詞と台詞の間は --- で区切る
+
+    messages: `
+
+`
+  }
+
+};
+
+
+/* ==========================================
+   基本設定
+========================================== */
+
+const yearSelect = document.getElementById("yearSelect");
 
 const elText = document.getElementById("textLayer");
 const elHint = document.getElementById("hint");
 const tap = document.getElementById("tap");
+
 const windowImg = document.getElementById("windowImg");
 const uiScale = document.getElementById("uiScale");
+
+const chara = document.querySelector(".chara");
+const bg = document.querySelector(".bg");
+
+let lines = [];
 
 let idx = 0;
 let timer = null;
 let full = "";
 let cursor = 0;
 let typing = false;
-let ended = false;
 
-/* UIサイズ調整 */
-function updateUILayout(){
-  const baseW = windowImg.naturalWidth || 640;
-  document.documentElement.style.setProperty("--uiBaseW", baseW);
-  const s = window.innerWidth / baseW;
-  uiScale.style.setProperty("--uiScale", s);
-  const rect = uiScale.getBoundingClientRect();
-  document.documentElement.style.setProperty("--uiH", rect.height + "px");
+let currentYear = null;
+
+
+/* ==========================================
+   年度メニューの自動生成
+========================================== */
+
+function setupYearMenu(){
+
+  const years = Object.keys(yearData)
+    .map(Number)
+    .sort((a,b) => a-b);
+
+  yearSelect.innerHTML = "";
+
+  years.forEach(year => {
+
+    const option = document.createElement("option");
+
+    option.value = year;
+    option.textContent = year + "年";
+
+    yearSelect.appendChild(option);
+
+  });
+
+  // 登録されている最新年を選択
+  const latestYear = years[years.length - 1];
+
+  yearSelect.value = latestYear;
+
+  loadYear(latestYear);
+
 }
+
+
+/* ==========================================
+   年度切り替え
+========================================== */
+
+function loadYear(year){
+
+  stopTyping();
+
+  currentYear = Number(year);
+
+  const data = yearData[currentYear];
+
+  if(!data) return;
+
+
+  // 背景画像変更
+  bg.style.backgroundImage = `url("${data.background}")`;
+
+
+  // キャラクター画像変更
+  chara.src = data.character;
+
+
+  // 台詞を読み込み
+  lines = data.messages
+    .split(/\n---\n|^---\n|\n---$|^---$/m)
+    .map(s => s.replace(/\r/g,"").trim())
+    .filter(Boolean);
+
+
+  // 再生位置をリセット
+  idx = 0;
+  cursor = 0;
+  full = "";
+  typing = false;
+
+  elText.textContent = "";
+
+
+  // 台詞が登録されている場合
+  if(lines.length > 0){
+
+    showLine(0);
+
+  }else{
+
+    elText.textContent = "";
+    elHint.style.display = "none";
+
+  }
+
+  alignHeaderToCharaTop();
+
+}
+
+
+// プルダウン変更時
+yearSelect.addEventListener("change", () => {
+
+  loadYear(yearSelect.value);
+
+});
+
+
+/* ==========================================
+   UIサイズ調整
+========================================== */
+
+function updateUILayout(){
+
+  const baseW = windowImg.naturalWidth || 640;
+
+  document.documentElement.style.setProperty(
+    "--uiBaseW",
+    baseW
+  );
+
+  const s = window.innerWidth / baseW;
+
+  uiScale.style.setProperty("--uiScale", s);
+
+  const rect = uiScale.getBoundingClientRect();
+
+  document.documentElement.style.setProperty(
+    "--uiH",
+    rect.height + "px"
+  );
+
+}
+
 windowImg.addEventListener("load", updateUILayout);
-addEventListener("resize", updateUILayout);
+
+window.addEventListener("resize", updateUILayout);
+
+
+/* ==========================================
+   タイピング処理
+========================================== */
 
 function stopTyping(){
-  if(timer){ clearInterval(timer); timer=null; }
+
+  if(timer){
+
+    clearInterval(timer);
+    timer = null;
+
+  }
+
 }
+
+
 function finishTyping(){
+
   stopTyping();
+
   elText.textContent = full;
+
   typing = false;
+
   elHint.style.display = "block";
+
 }
+
+
 function showLine(i){
+
   stopTyping();
+
+  if(!lines.length) return;
+
   idx = Math.max(0, Math.min(i, lines.length - 1));
+
   full = lines[idx] || "";
+
   cursor = 0;
+
   elText.textContent = "";
+
   typing = true;
+
   elHint.style.display = "none";
+
+
   timer = setInterval(() => {
+
     cursor++;
+
     elText.textContent = full.slice(0, cursor);
-    if(cursor >= full.length) finishTyping();
+
+    if(cursor >= full.length){
+
+      finishTyping();
+
+    }
+
   }, 30);
+
 }
+
+
+/* ==========================================
+   次の台詞へ
+========================================== */
 
 function next(){
+
+  if(!lines.length) return;
+
+  // タイピング中なら全文表示
   if(typing){
+
     finishTyping();
     return;
+
   }
+
+  // 最後の台詞なら終了
   if(idx >= lines.length - 1){
+
     return;
+
   }
+
   idx++;
+
   showLine(idx);
+
 }
 
-/* タップ処理（端末差完全対応） */
+
+/* ==========================================
+   タップ処理
+========================================== */
+
 function onTap(){
+
   next();
+
 }
 
-if (window.PointerEvent) {
+if(window.PointerEvent){
+
   tap.addEventListener("pointerdown", onTap);
-} else {
+
+}else{
+
   tap.addEventListener("click", onTap);
+
 }
 
-/* 起動 */
-updateUILayout();
-showLine(0);
 
-/* ヘッダーをキャラ上端に合わせる（本家仕様） */
+/* ==========================================
+   ヘッダー位置調整
+========================================== */
+
 function alignHeaderToCharaTop(){
+
   const header = document.getElementById("header");
-  const chara  = document.querySelector(".chara");
+
   if(!header || !chara) return;
+
   const r = chara.getBoundingClientRect();
+
   if(!isFinite(r.top) || r.height === 0) return;
+
   header.style.transform = `translateY(${r.top}px)`;
+
 }
+
 window.addEventListener("load", alignHeaderToCharaTop);
+
 window.addEventListener("resize", alignHeaderToCharaTop);
+
+chara.addEventListener("load", alignHeaderToCharaTop);
+
+
+/* ==========================================
+   起動
+========================================== */
+
+setupYearMenu();
+
+updateUILayout();
+
 </script>
+
 </body>
 </html>
