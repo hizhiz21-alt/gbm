@@ -251,8 +251,12 @@ html, body{
    新しい年を追加するときは、ここに追加するだけ。
 
    background = 背景画像
-   character  = キャラクター画像
+   character  = 基本キャラクター画像
    messages   = その年の台詞
+
+   表情を変えたい台詞には
+   [image:画像ファイル名]
+   を台詞の先頭に追加する。
 ========================================== */
 
 const yearData = {
@@ -327,11 +331,10 @@ const yearData = {
   /* ===== 2026年 ===== */
   2026: {
 
-    // 画像が未変更なら2025年と同じものを使用
     background: "./room1.jpg",
     character: "./feendrache3a_yoru1.jpg",
     messages: `
-    
+
 ミオ、誕生日おめでとう！
 ---
 ふふっ、今年もこうして
@@ -403,6 +406,9 @@ const bg = document.querySelector(".bg");
 
 let lines = [];
 
+// 現在選択中の年の基本キャラクター画像
+let defaultCharacter = "";
+
 let idx = 0;
 let timer = null;
 let full = "";
@@ -464,8 +470,9 @@ function loadYear(year){
   bg.style.backgroundImage = `url("${data.background}")`;
 
 
-  // キャラクター画像変更
-  chara.src = data.character;
+  // 基本キャラクター画像を設定
+  defaultCharacter = data.character;
+  chara.src = defaultCharacter;
 
 
   // 台詞を読み込み
@@ -569,6 +576,10 @@ function finishTyping(){
 }
 
 
+/* ==========================================
+   台詞表示・表情切り替え
+========================================== */
+
 function showLine(i){
 
   stopTyping();
@@ -578,6 +589,26 @@ function showLine(i){
   idx = Math.max(0, Math.min(i, lines.length - 1));
 
   full = lines[idx] || "";
+
+
+  // 台詞の先頭に画像指定があるか確認
+  const imageMatch = full.match(/^\[image:([^\]]+)\]\s*/);
+
+  if(imageMatch){
+
+    // 指定された画像に切り替え
+    chara.src = imageMatch[1];
+
+    // 画像指定の記述を台詞から取り除く
+    full = full.replace(/^\[image:[^\]]+\]\s*/, "");
+
+  }else{
+
+    // 指定がなければ基本画像に戻す
+    chara.src = defaultCharacter;
+
+  }
+
 
   cursor = 0;
 
